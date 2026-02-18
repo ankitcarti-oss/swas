@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ankit's Mountain Climb 💖</title>
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  font-family:Arial;
+  background:linear-gradient(to top,#1e3c72,#2a5298);
+}
+canvas{
+  display:block;
+  margin:0 auto;
+  background:linear-gradient(to top,#654321 0%,#8b5a2b 40%,#ffffff 100%);
+}
+#message{
+  position:absolute;
+  top:20px;
+  width:100%;
+  text-align:center;
+  font-size:24px;
+  color:white;
+  text-shadow:2px 2px 4px black;
+}
+#controls{
+  position:absolute;
+  bottom:20px;
+  width:100%;
+  text-align:center;
+}
+.btn{
+  padding:15px 20px;
+  margin:5px;
+  font-size:20px;
+  border-radius:10px;
+  border:none;
+  background:#ff69b4;
+  color:white;
+}
+</style>
+</head>
+<body>
+
+<div id="message">Help Ankit climb the mountain to reach Swastika 💕</div>
+<canvas id="gameCanvas" width="800" height="500"></canvas>
+
+<!-- Android Controls -->
+<div id="controls">
+  <button class="btn" onclick="moveLeft()">⬅</button>
+  <button class="btn" onclick="jump()">⬆</button>
+  <button class="btn" onclick="moveRight()">➡</button>
+</div>
+
+<script>
+const canvas=document.getElementById("gameCanvas");
+const ctx=canvas.getContext("2d");
+
+let player={
+  x:50,
+  y:400,
+  width:40,
+  height:40,
+  color:"#00ffcc",
+  dy:0,
+  gravity:0.8,
+  jumpPower:-15,
+  grounded:false
+};
+
+const goal={
+  x:700,
+  y:50,
+  width:60,
+  height:60,
+  color:"#ff69b4"
+};
+
+const platforms=[
+  {x:0,y:450,width:800,height:50},
+  {x:150,y:380,width:120,height:20},
+  {x:300,y:300,width:120,height:20},
+  {x:500,y:200,width:120,height:20},
+  {x:650,y:120,width:100,height:20}
+];
+
+let keys={};
+
+document.addEventListener("keydown",e=>keys[e.key]=true);
+document.addEventListener("keyup",e=>keys[e.key]=false);
+
+function moveLeft(){player.x-=20;}
+function moveRight(){player.x+=20;}
+function jump(){
+  if(player.grounded){
+    player.dy=player.jumpPower;
+    player.grounded=false;
+  }
+}
+
+function update(){
+  if(keys["ArrowRight"])player.x+=5;
+  if(keys["ArrowLeft"])player.x-=5;
+  if(keys["ArrowUp"]&&player.grounded)jump();
+
+  player.dy+=player.gravity;
+  player.y+=player.dy;
+
+  player.grounded=false;
+  platforms.forEach(p=>{
+    if(player.x<p.x+p.width &&
+       player.x+player.width>p.x &&
+       player.y<p.y+p.height &&
+       player.y+player.height>p.y){
+         player.y=p.y-player.height;
+         player.dy=0;
+         player.grounded=true;
+       }
+  });
+
+  if(player.x<0)player.x=0;
+  if(player.x+player.width>canvas.width)
+    player.x=canvas.width-player.width;
+
+  if(player.x<goal.x+goal.width &&
+     player.x+player.width>goal.x &&
+     player.y<goal.y+goal.height &&
+     player.y+player.height>goal.y){
+       document.getElementById("message").innerHTML=
+       "Caught you babygurl 💖";
+     }
+}
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  platforms.forEach(p=>{
+    ctx.fillStyle="#654321";
+    ctx.fillRect(p.x,p.y,p.width,p.height);
+  });
+
+  ctx.fillStyle=player.color;
+  ctx.fillRect(player.x,player.y,player.width,player.height);
+  ctx.fillStyle="white";
+  ctx.fillText("Ankit",player.x,player.y-5);
+
+  ctx.fillStyle=goal.color;
+  ctx.fillRect(goal.x,goal.y,goal.width,goal.height);
+  ctx.fillStyle="white";
+  ctx.fillText("Swastika 💕",goal.x-10,goal.y-10);
+}
+
+function gameLoop(){
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+</body>
+</html>
